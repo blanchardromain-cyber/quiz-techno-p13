@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Remédiation P13 – Technologie 4ème</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --bg: #F0F4F8;
+  --card: #FFFFFF;
+  --blue: #2563EB;
+  --blue-light: #DBEAFE;
+  --blue-dark: #1E40AF;
+  --green: #16A34A;
+  --green-light: #DCFCE7;
+  --orange: #EA580C;
+  --orange-light: #FFF7ED;
+  --purple: #7C3AED;
+  --purple-light: #EDE9FE;
+  --red: #DC2626;
+  --red-light: #FEE2E2;
+  --gray: #6B7280;
+  --gray-light: #E5E7EB;
+  --dark: #1F2937;
+  --correct: #059669;
+  --incorrect: #DC2626;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family:'DM Sans',sans-serif;
+  background: var(--bg);
+  color: var(--dark);
+  min-height:100vh;
+}
+
+.header {
+  background: linear-gradient(135deg, var(--blue-dark), var(--blue), var(--purple));
+  color:white;
+  padding:2rem 1.5rem;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.header::before {
+  content:'';
+  position:absolute;
+  top:-50%;left:-50%;width:200%;height:200%;
+  background:repeating-linear-gradient(45deg,transparent,transparent 30px,rgba(255,255,255,0.03) 30px,rgba(255,255,255,0.03) 60px);
+}
+.header h1 { font-size:1.6rem; position:relative; letter-spacing:-0.5px; }
+.header p { font-size:0.9rem; opacity:0.85; margin-top:0.4rem; position:relative; }
+
+.progress-bar {
+  background:var(--gray-light);
+  height:6px;
+  width:100%;
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+.progress-fill {
+  height:100%;
+  background:linear-gradient(90deg,var(--blue),var(--purple));
+  transition:width 0.4s ease;
+  border-radius:0 3px 3px 0;
+}
+
+.nav-info {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0.6rem 1.5rem;
+  background:white;
+  border-bottom:1px solid var(--gray-light);
+  font-size:0.85rem;
+  color:var(--gray);
+  position:sticky;
+  top:6px;
+  z-index:99;
+}
+
+.container { max-width:700px; margin:0 auto; padding:1rem; }
+
+.question-card {
+  background:var(--card);
+  border-radius:16px;
+  padding:1.5rem;
+  margin-bottom:1rem;
+  box-shadow:0 1px 3px rgba(0,0,0,0.08);
+  border-left:4px solid var(--gray-light);
+  transition:all 0.3s;
+}
+.question-card.domain-border-1 { border-left-color:var(--orange); }
+.question-card.domain-border-2 { border-left-color:var(--green); }
+.question-card.domain-border-3 { border-left-color:var(--purple); }
+.question-card.answered-correct { border-left-color:var(--correct); background:#F0FDF4; }
+.question-card.answered-incorrect { border-left-color:var(--incorrect); background:#FEF2F2; }
+
+.q-number {
+  font-family:'Space Mono',monospace;
+  font-size:0.7rem;
+  color:var(--gray);
+  margin-bottom:0.3rem;
+}
+
+.q-text {
+  font-size:1rem;
+  font-weight:600;
+  color:var(--dark);
+  margin-bottom:0.8rem;
+  line-height:1.5;
+}
+
+.illustration {
+  display:flex;
+  justify-content:center;
+  margin:0.8rem 0;
+  padding:0.8rem;
+  background:var(--bg);
+  border-radius:12px;
+}
+.illustration svg { max-width:100%; height:auto; }
+
+.options { display:flex; flex-direction:column; gap:0.5rem; }
+
+.option {
+  display:flex;
+  align-items:center;
+  gap:0.7rem;
+  padding:0.7rem 1rem;
+  border:2px solid var(--gray-light);
+  border-radius:10px;
+  cursor:pointer;
+  transition:all 0.2s;
+  font-size:0.9rem;
+  line-height:1.4;
+}
+.option:hover { border-color:var(--blue); background:var(--blue-light); }
+.option.selected { border-color:var(--blue); background:var(--blue-light); font-weight:500; }
+.option.correct-answer { border-color:var(--correct); background:var(--green-light); }
+.option.incorrect-answer { border-color:var(--incorrect); background:var(--red-light); }
+.option.disabled { pointer-events:none; opacity:0.7; }
+.option.disabled.correct-answer { opacity:1; }
+
+.option-letter {
+  width:28px; height:28px;
+  border-radius:50%;
+  background:var(--gray-light);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;
+  font-size:0.8rem;
+  flex-shrink:0;
+  color:var(--gray);
+}
+.option.selected .option-letter { background:var(--blue); color:white; }
+.option.correct-answer .option-letter { background:var(--correct); color:white; }
+.option.incorrect-answer .option-letter { background:var(--incorrect); color:white; }
+
+.explanation {
+  margin-top:0.6rem;
+  padding:0.7rem;
+  background:var(--blue-light);
+  border-radius:8px;
+  font-size:0.85rem;
+  color:var(--blue-dark);
+  line-height:1.5;
+  animation:fadeIn 0.3s;
+}
+@keyframes fadeIn { from{opacity:0;transform:translateY(-5px)} to{opacity:1;transform:translateY(0)} }
+
+.domain-separator {
+  text-align:center;
+  padding:1.5rem;
+  margin:1rem 0;
+}
+.domain-separator h2 {
+  font-size:1.2rem;
+  padding:0.6rem 1.5rem;
+  border-radius:30px;
+  display:inline-block;
+  color:white;
+}
+
+.submit-section {
+  text-align:center;
+  padding:2rem 1rem;
+}
+.submit-btn {
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  color:white;
+  border:none;
+  padding:1rem 3rem;
+  border-radius:12px;
+  font-size:1.1rem;
+  font-weight:700;
+  cursor:pointer;
+  font-family:'DM Sans';
+  transition:transform 0.2s, box-shadow 0.2s;
+  box-shadow:0 4px 15px rgba(37,99,235,0.3);
+}
+.submit-btn:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(37,99,235,0.4); }
+.submit-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+.results-card {
+  background:white;
+  border-radius:20px;
+  padding:2rem;
+  text-align:center;
+  box-shadow:0 4px 20px rgba(0,0,0,0.1);
+  margin:1rem 0 2rem;
+}
+.score-circle {
+  width:140px;height:140px;
+  border-radius:50%;
+  margin:1rem auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:700;
+  color:white;
+}
+.score-circle .big { font-size:2.2rem; font-family:'Space Mono'; }
+.score-circle .small { font-size:0.8rem; opacity:0.9; }
+
+.domain-scores {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:0.8rem;
+  margin-top:1.5rem;
+}
+.domain-score-item {
+  padding:0.8rem;
+  border-radius:12px;
+  font-size:0.8rem;
+}
+.domain-score-item .ds-value {
+  font-size:1.3rem;
+  font-weight:700;
+  font-family:'Space Mono';
+}
+
+.names-input {
+  background:white;
+  border-radius:16px;
+  padding:1.5rem;
+  margin-bottom:1rem;
+  box-shadow:0 1px 3px rgba(0,0,0,0.08);
+  display:flex;
+  gap:1rem;
+  flex-wrap:wrap;
+}
+.names-input label {
+  font-weight:600;
+  font-size:0.85rem;
+  color:var(--gray);
+}
+.names-input input {
+  border:2px solid var(--gray-light);
+  border-radius:8px;
+  padding:0.5rem 0.8rem;
+  font-family:'DM Sans';
+  font-size:0.9rem;
+  width:100%;
+  margin-top:0.3rem;
+}
+.names-input input:focus { outline:none; border-color:var(--blue); }
+.name-group { flex:1; min-width:140px; }
+
+.retry-btn {
+  margin-top:1rem;
+  background:var(--orange);
+  color:white;
+  border:none;
+  padding:0.7rem 2rem;
+  border-radius:10px;
+  font-size:1rem;
+  font-weight:600;
+  cursor:pointer;
+  font-family:'DM Sans';
+}
+
+.sending-overlay {
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.5);
+  display:flex;align-items:center;justify-content:center;
+  z-index:9999;
+}
+.sending-box {
+  background:white;
+  padding:2rem 3rem;
+  border-radius:16px;
+  text-align:center;
+  box-shadow:0 10px 40px rgba(0,0,0,0.2);
+}
+.spinner {
+  width:40px;height:40px;
+  border:4px solid var(--gray-light);
+  border-top-color:var(--blue);
+  border-radius:50%;
+  animation:spin 0.8s linear infinite;
+  margin:0 auto 1rem;
+}
+@keyframes spin { to{transform:rotate(360deg)} }
+
+.sheets-status {
+  margin-top:1rem;
+  padding:0.8rem 1.2rem;
+  border-radius:10px;
+  font-size:0.85rem;
+  font-weight:600;
+  display:inline-block;
+}
+.sheets-status.success { background:var(--green-light); color:var(--green); }
+.sheets-status.error { background:var(--red-light); color:var(--red); }
+
+.config-banner {
+  background:#FEF3C7;
+  border:2px solid #F59E0B;
+  border-radius:12px;
+  padding:1rem;
+  margin-bottom:1rem;
+  font-size:0.85rem;
+  color:#92400E;
+  line-height:1.5;
+}
+.config-banner code {
+  background:#FDE68A;
+  padding:0.1rem 0.4rem;
+  border-radius:4px;
+  font-family:'Space Mono',monospace;
+  font-size:0.8rem;
+  word-break:break-all;
+}
+
+@media(max-width:500px) {
+  .header h1 { font-size:1.2rem; }
+  .domain-scores { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ====================================================================
+// 🔧 CONFIGURATION : Coller ici l'URL de ton Google Apps Script
+// ====================================================================
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzRS15SzVjIYhMk4ljDYsCZMvcG6rNXpbYCY0uQHVmNKekYUWwHrP3I8oA4yZo7F21gbg/exec';
+// Exemple : 'https://script.google.com/macros/s/AKfycbx.../exec'
+// ====================================================================
+
+const QUESTIONS = [
+  // ===== DOMAINE 1 : DESSIN TECHNIQUE (12 questions) =====
+  {id:1,domain:1,domainName:"Dessin technique",text:"Quel type de dessin montre toutes les pièces séparées avec leur ordre d'assemblage ?",options:["Dessin d'ensemble","Dessin en vue éclatée","Dessin de définition","Dessin en perspective"],correct:1,explanation:"Le dessin en vue éclatée sépare toutes les pièces pour montrer comment elles s'assemblent.",illustration:"exploded"},
+  {id:2,domain:1,domainName:"Dessin technique",text:"Le dessin de définition représente :",options:["L'ensemble de l'objet assemblé","Une seule pièce avec ses dimensions précises","L'objet vu en 3D","Les pièces séparées"],correct:1,explanation:"Le dessin de définition détaille UNE seule pièce avec toutes ses cotes (dimensions)."},
+  {id:3,domain:1,domainName:"Dessin technique",text:"Le principe de représentation par système de vues consiste à représenter un objet par :",options:["Une seule vue en 3D","Différentes vues en 2 dimensions","Une photographie","Un schéma électrique"],correct:1,explanation:"On projette l'objet sur différents plans pour obtenir des vues 2D (face, dessus, droite, gauche...).",illustration:"views"},
+  {id:4,domain:1,domainName:"Dessin technique",text:"Quelles sont les dimensions du format A4 en mm ?",options:["420 × 594","420 × 297","210 × 297","841 × 594"],correct:2,explanation:"Le format A4 mesure 210 × 297 mm. C'est le format standard d'une feuille de classeur."},
+  {id:5,domain:1,domainName:"Dessin technique",text:"Si un format A3 mesure 420 × 297 mm, que peut-on en déduire sur le format A4 ?",options:["Le A4 est deux fois plus grand que le A3","Le A4 correspond à la moitié du A3","Le A4 et le A3 ont la même surface","Le A4 est trois fois plus petit"],correct:1,explanation:"Chaque format est la moitié du précédent : A3 plié en deux donne un A4."},
+  {id:6,domain:1,domainName:"Dessin technique",text:"Le cartouche d'un dessin technique contient :",options:["Uniquement le nom de la pièce","Le titre, l'échelle, le nom de l'entreprise, le format, le dessinateur…","Les dimensions de toutes les pièces","Le mode d'emploi de l'objet"],correct:1,explanation:"Le cartouche regroupe toutes les informations d'identification du dessin : titre, échelle, format, entreprise, dessinateur, date, numéro.",illustration:"cartouche"},
+  {id:7,domain:1,domainName:"Dessin technique",text:"Un objet réel mesure 50 cm. On le dessine à l'échelle 1:5. Quelle sera sa taille sur le dessin ?",options:["250 cm","50 cm","10 cm","5 cm"],correct:2,explanation:"Échelle 1:5 signifie que 1 cm sur le dessin = 5 cm en réalité. Donc 50 ÷ 5 = 10 cm sur le dessin."},
+  {id:8,domain:1,domainName:"Dessin technique",text:"Une puce électronique mesure 2 mm en réalité. Sur le dessin elle mesure 4 cm. Quelle est l'échelle ?",options:["1:20","20:1","1:2","2:1"],correct:1,explanation:"4 cm = 40 mm. Le dessin est 40/2 = 20 fois plus grand que la réalité → échelle 20:1 (agrandissement)."},
+  {id:9,domain:1,domainName:"Dessin technique",text:"Dans un système de vues, la vue de face se trouve :",options:["En haut à gauche","Au centre","En bas à droite","À gauche"],correct:1,explanation:"La vue de face est la vue principale, placée au centre. Les autres vues se positionnent autour d'elle.",illustration:"views"},
+  {id:10,domain:1,domainName:"Dessin technique",text:"Pourquoi utilise-t-on une échelle en dessin technique ?",options:["Pour peser l'objet","Parce que certains objets sont trop grands ou trop petits pour être dessinés en taille réelle","Pour calculer le prix de fabrication","Pour choisir la couleur"],correct:1,explanation:"L'échelle permet de représenter des objets très grands (bâtiments) ou très petits (composants) sur une feuille."},
+  {id:11,domain:1,domainName:"Dessin technique",text:"Le symbole de disposition des vues dans le cartouche sert à indiquer :",options:["La couleur de l'objet","La méthode de projection utilisée (européenne ou américaine)","Le poids de l'objet","Le prix de fabrication"],correct:1,explanation:"Ce symbole (un cône tronqué) indique quelle convention de projection est utilisée pour placer les vues."},
+  {id:12,domain:1,domainName:"Dessin technique",text:"Un binôme d'élèves doit dessiner un meuble de 2m de long sur une feuille A4 (largeur utile ≈ 190 mm). Quelle échelle est la plus adaptée ?",options:["1:1","1:5","1:10","10:1"],correct:2,explanation:"2m = 2000 mm. À l'échelle 1:10, le meuble mesurerait 200 mm, ce qui tient sur la feuille. 1:5 donnerait 400 mm (trop grand)."},
+
+  // ===== DOMAINE 2 : PROCÉDÉS DE FABRICATION (14 questions) =====
+  {id:13,domain:2,domainName:"Procédés de fabrication",text:"Quel procédé utilise une lame qui descend sur une pièce fixe pour découper en contours extérieurs ?",options:["Le poinçonnage","Le cisaillage","Le perçage","Le fraisage"],correct:1,explanation:"Le cisaillage : la lame descend et coupe la pièce selon ses contours extérieurs, comme de grands ciseaux.",illustration:"cisaillage"},
+  {id:14,domain:2,domainName:"Procédés de fabrication",text:"Le poinçonnage permet d'obtenir une découpe en :",options:["Contours extérieurs","Contours fermés (intérieurs)","Forme cylindrique","Forme prismatique"],correct:1,explanation:"Le poinçon descend dans la matrice et découpe une forme fermée à l'intérieur de la plaque.",illustration:"poinconnage"},
+  {id:15,domain:2,domainName:"Procédés de fabrication",text:"La découpe laser vaporise la matière grâce à :",options:["Un outil mécanique qui creuse","Un faisceau lumineux très puissant","De l'eau sous pression","Un foret qui tourne"],correct:1,explanation:"Le laser émet un faisceau lumineux dont la chaleur vaporise la matière selon une trajectoire programmée."},
+  {id:16,domain:2,domainName:"Procédés de fabrication",text:"Lors du perçage, quel outil est utilisé et quel mouvement effectue-t-il ?",options:["Une fraise qui se déplace dans 3 directions","Un foret qui tourne et descend","Un poinçon qui descend","Un laser qui se déplace"],correct:1,explanation:"Le foret tourne (rotation) et descend (translation) dans la pièce fixe pour créer un trou cylindrique.",illustration:"percage"},
+  {id:17,domain:2,domainName:"Procédés de fabrication",text:"Quelle est la différence principale entre le tournage et le fraisage ?",options:["Le tournage est plus rapide","En tournage la pièce tourne (→ forme cylindrique), en fraisage c'est l'outil qui tourne (→ forme prismatique)","Le fraisage utilise de la chaleur","Il n'y a pas de différence"],correct:1,explanation:"Tournage : pièce tourne → cylindre. Fraisage : fraise tourne et se déplace en 3D → formes angulaires/prismatiques."},
+  {id:18,domain:2,domainName:"Procédés de fabrication",text:"Quel procédé conseiller pour créer des pièces décoratives planes avec des formes complexes ?",options:["Le tournage","L'emboutissage","La découpe laser","Le thermopliage"],correct:2,explanation:"La découpe laser suit une trajectoire programmée et peut créer des motifs très fins et complexes sur des pièces planes."},
+  {id:19,domain:2,domainName:"Procédés de fabrication",text:"L'emboutissage est un procédé de :",options:["Découpe de matière","Usinage","Déformation à froid","Déformation à chaud"],correct:2,explanation:"L'emboutissage déforme le métal à froid sous la pression d'un poinçon dans une matrice.",illustration:"emboutissage"},
+  {id:20,domain:2,domainName:"Procédés de fabrication",text:"Le thermopliage permet de :",options:["Découper du métal","Plier du plastique en le chauffant","Percer un trou dans une pièce","Tourner une pièce cylindrique"],correct:1,explanation:"On chauffe localement la feuille de plastique, puis le tablier mobile plie la matière ramollie."},
+  {id:21,domain:2,domainName:"Procédés de fabrication",text:"Pour fabriquer un pot de yaourt (forme creuse en plastique), quel procédé utiliser ?",options:["Le cisaillage","Le fraisage","Le thermoformage","Le perçage"],correct:2,explanation:"Le thermoformage ramollit le plastique par chauffage puis l'aspire sur un moule (poinçon) pour épouser la forme creuse.",illustration:"thermoformage"},
+  {id:22,domain:2,domainName:"Procédés de fabrication",text:"Classez ces procédés : lesquels sont de l'usinage ? Perçage – Cisaillage – Fraisage – Poinçonnage – Tournage",options:["Perçage, Cisaillage, Fraisage","Perçage, Fraisage, Tournage","Cisaillage, Poinçonnage, Tournage","Tous les cinq"],correct:1,explanation:"L'usinage retire la matière par petits morceaux avec un outil qui creuse : perçage (foret), fraisage (fraise), tournage (outil de tour). Le cisaillage et le poinçonnage sont de la découpe."},
+  {id:23,domain:2,domainName:"Procédés de fabrication",text:"Quel procédé choisir pour plier une plaque de plastique à 90° afin de fabriquer un support ?",options:["L'emboutissage","Le thermopliage","Le fraisage","Le poinçonnage"],correct:1,explanation:"Le thermopliage chauffe la zone de pliage du plastique puis plie à l'angle souhaité (ici 90°)."},
+  {id:24,domain:2,domainName:"Procédés de fabrication",text:"En thermoformage, comment le plastique épouse-t-il la forme du moule ?",options:["Par pression mécanique","Par aspiration de l'air sous le plastique ramolli","Par refroidissement brutal","Par injection de plastique fondu"],correct:1,explanation:"L'air est aspiré entre le plastique chauffé (ramolli) et le poinçon, ce qui plaque le plastique sur le moule."},
+  {id:25,domain:2,domainName:"Procédés de fabrication",text:"On veut fabriquer la coque en plastique d'un bateau miniature (forme creuse). Quel procédé par déformation choisir ?",options:["Le thermopliage","Le cisaillage","Le thermoformage","Le tournage"],correct:2,explanation:"Le thermoformage est le procédé de déformation qui permet d'obtenir des formes creuses en plastique, comme une coque de bateau."},
+  {id:26,domain:2,domainName:"Procédés de fabrication",text:"Un élève affirme : « Le tournage et le fraisage produisent le même type de pièces. » A-t-il raison ?",options:["Oui, les deux produisent des pièces identiques","Non : le tournage donne des formes cylindriques, le fraisage des formes prismatiques","Oui, seule la vitesse change","Non : le tournage découpe et le fraisage déforme"],correct:1,explanation:"Le tournage (pièce en rotation) crée des formes de révolution (cylindriques). Le fraisage (outil mobile en 3D) crée des formes prismatiques (angulaires)."},
+
+  // ===== DOMAINE 3 : PROGRAMMATION (14 questions) =====
+  {id:27,domain:3,domainName:"Programmation",text:"Que fait un capteur quand il détecte une grandeur physique ?",options:["Il envoie un ordre au moteur","Il la transforme en signal électrique","Il allume une LED","Il enregistre un programme"],correct:1,explanation:"Le capteur convertit une grandeur physique (température, pression, lumière…) en signal électrique compréhensible par l'interface.",illustration:"capteur"},
+  {id:28,domain:3,domainName:"Programmation",text:"Quel est le rôle d'un actionneur ?",options:["Acquérir une information","Enregistrer un programme","Convertir une énergie en action","Prendre des décisions"],correct:2,explanation:"Un actionneur (LED, moteur, buzzer…) reçoit un ordre et convertit une énergie électrique en action (lumière, mouvement, son).",illustration:"actionneur"},
+  {id:29,domain:3,domainName:"Programmation",text:"La carte Arduino Uno est :",options:["Un capteur","Un actionneur","Une interface de programmation","Un logiciel"],correct:2,explanation:"La carte Arduino est une interface de programmation : elle exécute un programme qui traite les informations reçues des capteurs et envoie des ordres aux actionneurs.",illustration:"arduino"},
+  {id:30,domain:3,domainName:"Programmation",text:"Le bouton poussoir est un :",options:["Actionneur numérique","Capteur analogique","Capteur numérique","Opérateur"],correct:2,explanation:"Le bouton poussoir est un capteur numérique : il n'a que 2 états possibles (pressé = 1, relâché = 0)."},
+  {id:31,domain:3,domainName:"Programmation",text:"Que signifie le bloc « Bouton broche D6 pressé = 1 » ?",options:["Le bouton sur D6 est relâché","Le bouton sur D6 est appuyé","La LED sur D6 est allumée","Le moteur sur D6 tourne"],correct:1,explanation:"Pressé = 1 signifie que le bouton est enfoncé (état logique VRAI). Pressé = 0 signifierait qu'il est relâché."},
+  {id:32,domain:3,domainName:"Programmation",text:"Que fait le bloc « LED broche D3 état ON » ?",options:["Éteint la LED sur D3","Allume la LED sur D3","Fait clignoter la LED","Détecte si la LED fonctionne"],correct:1,explanation:"Ce bloc est un ordre envoyé à l'actionneur : la LED branchée sur la broche D3 s'allume (état ON).",illustration:"led"},
+  {id:33,domain:3,domainName:"Programmation",text:"Que signifie « Servo broche D2 angle 0° » pour une pince robotisée ?",options:["Le servo est éteint","Le servo place son axe à la position 0° (pince fermée)","Le servo tourne indéfiniment","Le servo est débranché"],correct:1,explanation:"L'angle détermine la position de l'axe du servomoteur. Ici 0° correspond à la pince fermée (selon le montage décrit dans l'activité)."},
+  {id:34,domain:3,domainName:"Programmation",text:"Dans un programme Codecraft, le bloc « setup » sert à :",options:["Répéter les instructions en boucle","Initialiser les composants au démarrage","Arrêter le programme","Créer une variable"],correct:1,explanation:"Le setup s'exécute une seule fois au démarrage : il initialise les composants (position servo, état LED…). La boucle répète ensuite les instructions.",illustration:"setup_boucle"},
+  {id:35,domain:3,domainName:"Programmation",text:"Un programme doit allumer une LED sur D4 quand on appuie sur un bouton sur D6. Quelle structure logique utiliser ?",options:["SI Bouton D6 pressé = 1 ALORS LED D4 ON, SINON LED D4 OFF","SI LED D4 = ON ALORS Bouton D6 pressé","Délai 1000 ms puis LED D4 ON","Boucle : LED D4 ON, LED D4 OFF"],correct:0,explanation:"La structure SI...ALORS...SINON teste la condition (bouton appuyé ?) et agit en conséquence (allumer ou éteindre)."},
+  {id:36,domain:3,domainName:"Programmation",text:"Un programme indique « SI Capteur température A0 < 60 ALORS Buzzer ON ». Le scénario demande de déclencher l'alarme quand la température dépasse 60°. Ce programme est-il correct ?",options:["Oui, il est correct","Non, il faudrait utiliser > 60 au lieu de < 60","Non, il faudrait changer la broche","Non, il manque un SINON"],correct:1,explanation:"Le programme déclenche l'alarme quand la température est INFÉRIEURE à 60°, alors qu'on veut l'inverse. Il faut « > 60 » (supérieur à 60°)."},
+  {id:37,domain:3,domainName:"Programmation",text:"Un programme utilise le bouton sur D2 et la LED sur D2. Quel est le problème ?",options:["Aucun problème","On ne peut pas brancher deux composants différents sur la même broche","La LED ne peut pas être sur D2","Le bouton doit être sur D1"],correct:1,explanation:"Chaque composant doit avoir sa propre broche. Deux composants sur la même broche créent un conflit électrique."},
+  {id:38,domain:3,domainName:"Programmation",text:"Pour un signal SOS en Morse (· · · — — — · · ·), quels délais utiliser pour les points (S) et les traits (O) ?",options:["Points : 2s, Traits : 0.5s","Points : 0.5s, Traits : 2s","Points : 1s, Traits : 1s","Points : 4s, Traits : 0.5s"],correct:1,explanation:"Les points (lettre S) sont courts : 0.5s de clignotement. Les traits (lettre O) sont longs : 2s. Puis 4s de pause avant de recommencer."},
+  {id:39,domain:3,domainName:"Programmation",text:"Dans le programme de la main robotisée, quand le capteur de contact se déclenche, que doit-il se passer ?",options:["Le moteur accélère","Le moteur s'arrête et la LED verte s'allume","Le bouton poussoir se relâche","Le programme redémarre"],correct:1,explanation:"Le capteur de contact détecte que le doigt touche l'ampoule → le moteur s'arrête (pour ne pas casser l'ampoule) et la LED verte signale la fin du mouvement."},
+  {id:40,domain:3,domainName:"Programmation",text:"Un servomoteur a les valeurs suivantes : 0 = rotation gauche, 45 = arrêt, 90 = rotation droite. Pour arrêter le moteur de la main robotisée, quelle valeur programmer ?",options:["0","45","90","180"],correct:1,explanation:"D'après le tableau de commande du moteur, la valeur 45 correspond à l'arrêt. 0 = rotation gauche, 90 = rotation droite."}
+];
+
+function getSvgIllustration(type) {
+  const illustrations = {
+    exploded:`<svg viewBox="0 0 260 140" width="260" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="90" width="60" height="30" rx="3" fill="#93C5FD" stroke="#2563EB" stroke-width="1.5"/><rect x="100" y="60" width="60" height="30" rx="3" fill="#FCA5A5" stroke="#DC2626" stroke-width="1.5"/><rect x="170" y="30" width="60" height="30" rx="3" fill="#86EFAC" stroke="#16A34A" stroke-width="1.5"/><line x1="90" y1="100" x2="100" y2="80" stroke="#6B7280" stroke-dasharray="4,3" stroke-width="1"/><line x1="160" y1="70" x2="170" y2="50" stroke="#6B7280" stroke-dasharray="4,3" stroke-width="1"/><text x="45" y="110" font-size="9" fill="#1E40AF" font-family="sans-serif">Pièce 1</text><text x="115" y="80" font-size="9" fill="#991B1B" font-family="sans-serif">Pièce 2</text><text x="185" y="50" font-size="9" fill="#166534" font-family="sans-serif">Pièce 3</text><text x="80" y="135" font-size="11" fill="#6B7280" font-family="sans-serif" font-weight="600">Vue éclatée</text></svg>`,
+    views:`<svg viewBox="0 0 280 180" width="280" xmlns="http://www.w3.org/2000/svg"><rect x="90" y="60" width="80" height="60" rx="2" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/><text x="110" y="95" font-size="10" fill="#1E40AF" font-family="sans-serif" font-weight="600">FACE</text><rect x="90" y="5" width="80" height="45" rx="2" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/><text x="105" y="32" font-size="8" fill="#92400E" font-family="sans-serif">DESSUS</text><rect x="90" y="130" width="80" height="40" rx="2" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/><text x="100" y="155" font-size="8" fill="#92400E" font-family="sans-serif">DESSOUS</text><rect x="5" y="60" width="75" height="60" rx="2" fill="#DCFCE7" stroke="#16A34A" stroke-width="1"/><text x="17" y="95" font-size="8" fill="#166534" font-family="sans-serif">DROITE</text><rect x="180" y="60" width="75" height="60" rx="2" fill="#DCFCE7" stroke="#16A34A" stroke-width="1"/><text x="192" y="95" font-size="8" fill="#166534" font-family="sans-serif">GAUCHE</text></svg>`,
+    cartouche:`<svg viewBox="0 0 300 90" width="300" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="290" height="80" rx="2" fill="white" stroke="#1F2937" stroke-width="2"/><line x1="5" y1="35" x2="295" y2="35" stroke="#1F2937" stroke-width="1"/><line x1="5" y1="60" x2="295" y2="60" stroke="#1F2937" stroke-width="1"/><line x1="80" y1="5" x2="80" y2="85" stroke="#1F2937" stroke-width="1"/><line x1="200" y1="5" x2="200" y2="85" stroke="#1F2937" stroke-width="1"/><text x="25" y="24" font-size="7" fill="#DC2626" font-family="sans-serif" font-weight="600">Échelle</text><text x="120" y="24" font-size="7" fill="#DC2626" font-family="sans-serif" font-weight="600">Titre</text><text x="230" y="24" font-size="7" fill="#DC2626" font-family="sans-serif" font-weight="600">Dessinateur</text><text x="120" y="52" font-size="7" fill="#2563EB" font-family="sans-serif" font-weight="600">Entreprise</text><text x="25" y="75" font-size="7" fill="#7C3AED" font-family="sans-serif" font-weight="600">Vues</text><text x="120" y="75" font-size="7" fill="#7C3AED" font-family="sans-serif" font-weight="600">Format</text><text x="230" y="75" font-size="7" fill="#7C3AED" font-family="sans-serif" font-weight="600">N° dessin</text></svg>`,
+    cisaillage:`<svg viewBox="0 0 200 120" width="200" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="70" width="140" height="10" rx="1" fill="#93C5FD" stroke="#2563EB" stroke-width="1"/><polygon points="95,20 105,20 105,68 95,68" fill="#6B7280" stroke="#374151" stroke-width="1.5"/><text x="100" y="8" font-size="8" fill="#DC2626" text-anchor="middle" font-family="sans-serif">Lame ↓</text><text x="100" y="100" font-size="9" fill="#2563EB" text-anchor="middle" font-family="sans-serif">Pièce fixe</text><text x="100" y="115" font-size="8" fill="#16A34A" text-anchor="middle" font-family="sans-serif">Contours extérieurs</text></svg>`,
+    poinconnage:`<svg viewBox="0 0 200 130" width="200" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="60" width="140" height="12" rx="1" fill="#93C5FD" stroke="#2563EB" stroke-width="1"/><rect x="30" y="72" width="140" height="15" rx="1" fill="#D1D5DB" stroke="#6B7280" stroke-width="1"/><rect x="82" y="72" width="36" height="15" fill="white" stroke="#6B7280" stroke-width="1"/><rect x="85" y="15" width="30" height="50" rx="2" fill="#F87171" stroke="#DC2626" stroke-width="1.5"/><text x="100" y="8" font-size="8" fill="#DC2626" text-anchor="middle" font-family="sans-serif">Poinçon ↓</text><text x="100" y="100" font-size="8" fill="#6B7280" text-anchor="middle" font-family="sans-serif">Matrice</text><text x="100" y="125" font-size="8" fill="#16A34A" text-anchor="middle" font-family="sans-serif">Contour fermé</text></svg>`,
+    percage:`<svg viewBox="0 0 180 130" width="180" xmlns="http://www.w3.org/2000/svg"><rect x="40" y="80" width="100" height="15" rx="2" fill="#93C5FD" stroke="#2563EB" stroke-width="1.5"/><polygon points="87,20 93,20 95,75 85,75" fill="#9CA3AF" stroke="#374151" stroke-width="1.5"/><ellipse cx="90" cy="18" rx="6" ry="3" fill="#6B7280"/><text x="90" y="8" font-size="8" fill="#374151" text-anchor="middle" font-family="sans-serif" font-weight="600">Foret ↻↓</text><circle cx="90" cy="87" r="5" fill="white" stroke="#DC2626" stroke-width="1.5"/><text x="90" y="115" font-size="8" fill="#DC2626" text-anchor="middle" font-family="sans-serif">Trou cylindrique</text></svg>`,
+    emboutissage:`<svg viewBox="0 0 220 130" width="220" xmlns="http://www.w3.org/2000/svg"><rect x="40" y="60" width="140" height="8" rx="1" fill="#FCA5A5" stroke="#DC2626" stroke-width="1"/><path d="M60 72 L60 110 L160 110 L160 72" fill="none" stroke="#6B7280" stroke-width="2"/><rect x="80" y="20" width="60" height="38" rx="3" fill="#F87171" stroke="#DC2626" stroke-width="1.5"/><text x="110" y="10" font-size="8" fill="#DC2626" text-anchor="middle" font-family="sans-serif">Poinçon ↓</text><text x="110" y="125" font-size="8" fill="#6B7280" text-anchor="middle" font-family="sans-serif">Matrice</text></svg>`,
+    thermoformage:`<svg viewBox="0 0 240 120" width="240" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="25" width="180" height="6" rx="1" fill="#FCA5A5" stroke="#DC2626" stroke-width="1"/><text x="120" y="18" font-size="8" fill="#DC2626" text-anchor="middle" font-family="sans-serif">Plastique chauffé</text><path d="M70 70 L70 100 C70 105 75 110 80 110 L160 110 C165 110 170 105 170 100 L170 70" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/><text x="120" y="95" font-size="8" fill="#1E40AF" text-anchor="middle" font-family="sans-serif">Poinçon</text><text x="120" y="55" font-size="7" fill="#EA580C" text-anchor="middle" font-family="sans-serif">↑ Aspiration air</text></svg>`,
+    capteur:`<svg viewBox="0 0 260 80" width="260" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="20" width="70" height="40" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/><text x="45" y="38" font-size="7" fill="#92400E" text-anchor="middle" font-family="sans-serif" font-weight="600">Grandeur</text><text x="45" y="50" font-size="7" fill="#92400E" text-anchor="middle" font-family="sans-serif" font-weight="600">physique</text><path d="M80 40 L105 40" stroke="#D97706" stroke-width="2"/><polygon points="103,36 110,40 103,44" fill="#D97706"/><rect x="110" y="15" width="70" height="50" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/><text x="145" y="38" font-size="9" fill="#166534" text-anchor="middle" font-family="sans-serif" font-weight="700">CAPTEUR</text><text x="145" y="52" font-size="7" fill="#166534" text-anchor="middle" font-family="sans-serif">bouton, T°...</text><path d="M180 40 L205 40" stroke="#2563EB" stroke-width="2"/><polygon points="203,36 210,40 203,44" fill="#2563EB"/><rect x="210" y="20" width="45" height="40" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/><text x="233" y="38" font-size="7" fill="#1E40AF" text-anchor="middle" font-family="sans-serif" font-weight="600">Signal</text><text x="233" y="50" font-size="7" fill="#1E40AF" text-anchor="middle" font-family="sans-serif" font-weight="600">électrique</text></svg>`,
+    actionneur:`<svg viewBox="0 0 260 80" width="260" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="20" width="65" height="40" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/><text x="42" y="38" font-size="7" fill="#1E40AF" text-anchor="middle" font-family="sans-serif" font-weight="600">Énergie</text><text x="42" y="50" font-size="7" fill="#1E40AF" text-anchor="middle" font-family="sans-serif" font-weight="600">électrique</text><path d="M75 40 L100 40" stroke="#7C3AED" stroke-width="2"/><polygon points="98,36 105,40 98,44" fill="#7C3AED"/><rect x="105" y="10" width="80" height="60" rx="8" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2"/><text x="145" y="35" font-size="9" fill="#5B21B6" text-anchor="middle" font-family="sans-serif" font-weight="700">ACTIONNEUR</text><text x="145" y="52" font-size="7" fill="#5B21B6" text-anchor="middle" font-family="sans-serif">LED, moteur, buzzer</text><path d="M185 40 L210 40" stroke="#16A34A" stroke-width="2"/><polygon points="208,36 215,40 208,44" fill="#16A34A"/><rect x="215" y="20" width="40" height="40" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/><text x="235" y="44" font-size="8" fill="#166534" text-anchor="middle" font-family="sans-serif" font-weight="600">Action</text></svg>`,
+    arduino:`<svg viewBox="0 0 240 100" width="240" xmlns="http://www.w3.org/2000/svg"><rect x="40" y="15" width="160" height="70" rx="6" fill="#0D9488" stroke="#0F766E" stroke-width="2"/><rect x="55" y="25" width="30" height="20" rx="2" fill="#1F2937" stroke="#374151" stroke-width="1"/><text x="70" y="38" font-size="6" fill="#10B981" text-anchor="middle" font-family="monospace">CPU</text><rect x="175" y="35" width="18" height="12" rx="1" fill="#FCD34D" stroke="#D97706" stroke-width="1"/><text x="184" y="44" font-size="5" fill="#92400E" text-anchor="middle" font-family="sans-serif">USB</text><g fill="#60A5FA"><rect x="55" y="10" width="5" height="8" rx="1"/><rect x="65" y="10" width="5" height="8" rx="1"/><rect x="75" y="10" width="5" height="8" rx="1"/><rect x="85" y="10" width="5" height="8" rx="1"/><rect x="95" y="10" width="5" height="8" rx="1"/><rect x="105" y="10" width="5" height="8" rx="1"/><rect x="115" y="10" width="5" height="8" rx="1"/></g><text x="85" y="7" font-size="6" fill="#2563EB" text-anchor="middle" font-family="sans-serif">D2 D3 D4 D5 D6 D7 D8</text><text x="120" y="60" font-size="10" fill="white" text-anchor="middle" font-family="sans-serif" font-weight="700">ARDUINO UNO</text><text x="120" y="75" font-size="7" fill="#A7F3D0" text-anchor="middle" font-family="sans-serif">Interface de programmation</text></svg>`,
+    led:`<svg viewBox="0 0 160 80" width="160" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="40" r="15" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/><circle cx="50" cy="40" r="8" fill="#FBBF24"/><line x1="30" y1="20" x2="22" y2="12" stroke="#FBBF24" stroke-width="1.5"/><line x1="50" y1="15" x2="50" y2="6" stroke="#FBBF24" stroke-width="1.5"/><line x1="70" y1="20" x2="78" y2="12" stroke="#FBBF24" stroke-width="1.5"/><text x="50" y="70" font-size="9" fill="#D97706" text-anchor="middle" font-family="sans-serif" font-weight="600">LED ON</text><circle cx="120" cy="40" r="15" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1.5"/><circle cx="120" cy="40" r="8" fill="#D1D5DB"/><text x="120" y="70" font-size="9" fill="#6B7280" text-anchor="middle" font-family="sans-serif" font-weight="600">LED OFF</text></svg>`,
+    setup_boucle:`<svg viewBox="0 0 260 110" width="260" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="110" height="35" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/><text x="65" y="25" font-size="10" fill="#1E40AF" text-anchor="middle" font-family="sans-serif" font-weight="700">SETUP</text><text x="65" y="38" font-size="7" fill="#3B82F6" text-anchor="middle" font-family="sans-serif">1 seule fois</text><path d="M120 28 L140 28" stroke="#6B7280" stroke-width="2"/><polygon points="138,24 145,28 138,32" fill="#6B7280"/><rect x="145" y="10" width="110" height="35" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/><text x="200" y="25" font-size="10" fill="#166534" text-anchor="middle" font-family="sans-serif" font-weight="700">BOUCLE</text><text x="200" y="38" font-size="7" fill="#16A34A" text-anchor="middle" font-family="sans-serif">Repete infini</text><path d="M255 45 C265 55 265 65 255 70 L200 70 C170 70 145 70 145 55 L145 45" stroke="#16A34A" stroke-width="1.5" fill="none" stroke-dasharray="4"/><text x="65" y="75" font-size="7" fill="#1E40AF" text-anchor="middle" font-family="sans-serif">Initialisation</text><text x="200" y="95" font-size="7" fill="#166534" text-anchor="middle" font-family="sans-serif">SI... ALORS... SINON...</text></svg>`
+  };
+  return illustrations[type] || '';
+}
+
+// ========== STATE ==========
+let state = { answers:{}, submitted:false, name1:'', name2:'', classe:'', sending:false, sheetStatus:null };
+
+// ========== SEND TO GOOGLE SHEETS ==========
+async function sendToGoogleSheets() {
+  if (!GOOGLE_SCRIPT_URL) {
+    state.sheetStatus = {ok:false, msg:"URL Google Apps Script non configurée. Voir les instructions."};
+    return;
+  }
+
+  state.sending = true;
+  render();
+
+  let total = 0;
+  let d1=0, d2=0, d3=0;
+  const details = [];
+  QUESTIONS.forEach(q => {
+    const correct = state.answers[q.id] === q.correct;
+    if (correct) { total++; if(q.domain===1)d1++; if(q.domain===2)d2++; if(q.domain===3)d3++; }
+    details.push(correct ? 1 : 0);
+  });
+
+  const payload = {
+    timestamp: new Date().toLocaleString('fr-FR'),
+    eleve1: state.name1,
+    eleve2: state.name2,
+    classe: state.classe,
+    total: total,
+    sur: 40,
+    pourcentage: Math.round(total/40*100),
+    dessin_technique: d1,
+    procedes: d2,
+    programmation: d3,
+    details: details.join(';')
+  };
+
+  try {
+    const response = await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    state.sheetStatus = {ok:true, msg:"Résultats envoyés dans Google Sheets !"};
+  } catch (err) {
+    state.sheetStatus = {ok:false, msg:"Erreur d'envoi : " + err.message};
+  }
+
+  state.sending = false;
+  render();
+}
+
+// ========== RENDER ==========
+function render() {
+  const app = document.getElementById('app');
+  const answered = Object.keys(state.answers).length;
+  const progress = (answered / 40) * 100;
+
+  let html = `
+    <div class="header">
+      <h1>Quiz Remediation – P13</h1>
+      <p>Comment la technologie s'inspire-t-elle du vivant ? | Binome | /40 points</p>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+    <div class="nav-info">
+      <span>${answered}/40 reponses</span>
+      <span>${state.submitted ? 'Corrige' : 'En cours'}</span>
+    </div>
+    <div class="container">`;
+
+  if (!GOOGLE_SCRIPT_URL) {
+    html += `<div class="config-banner">
+      <strong>Configuration requise :</strong> Pour envoyer les resultats vers Google Sheets, 
+      l'enseignant doit coller l'URL du Google Apps Script dans le code source 
+      (variable <code>GOOGLE_SCRIPT_URL</code> en haut du fichier).
+    </div>`;
+  }
+
+  html += `<div class="names-input">
+    <div class="name-group">
+      <label>Eleve 1</label>
+      <input type="text" value="${state.name1}" placeholder="Nom Prenom" 
+        onchange="updateName('name1',this.value)" ${state.submitted?'disabled':''}/>
+    </div>
+    <div class="name-group">
+      <label>Eleve 2</label>
+      <input type="text" value="${state.name2}" placeholder="Nom Prenom"
+        onchange="updateName('name2',this.value)" ${state.submitted?'disabled':''}/>
+    </div>
+    <div class="name-group" style="max-width:100px">
+      <label>Classe</label>
+      <input type="text" value="${state.classe}" placeholder="4eme..."
+        onchange="updateName('classe',this.value)" ${state.submitted?'disabled':''}/>
+    </div>
+  </div>`;
+
+  let currentDomain = 0;
+  const domainNames = {1:"Dessin technique",2:"Procedes de fabrication",3:"Programmation"};
+  const domainColors = {1:"domain-1",2:"domain-2",3:"domain-3"};
+  const domainIcons = {1:"📐",2:"🔧",3:"💻"};
+  const domainQCounts = {1:12,2:14,3:14};
+
+  QUESTIONS.forEach(q => {
+    if (q.domain !== currentDomain) {
+      currentDomain = q.domain;
+      html += `<div class="domain-separator">
+        <h2 class="${domainColors[q.domain]}">${domainIcons[q.domain]} DOMAINE ${q.domain} : ${domainNames[q.domain].toUpperCase()} (${domainQCounts[q.domain]} pts)</h2>
+      </div>`;
+    }
+
+    const userAnswer = state.answers[q.id];
+    const isAnswered = userAnswer !== undefined;
+    let cardClass = `question-card domain-border-${q.domain}`;
+    if (state.submitted && isAnswered) {
+      cardClass += userAnswer === q.correct ? ' answered-correct' : ' answered-incorrect';
+    }
+
+    html += `<div class="${cardClass}">
+      <div class="q-number">${domainIcons[q.domain]} Question ${q.id}/40 | ${q.domainName} | 1 pt</div>
+      <div class="q-text">${q.text}</div>`;
+
+    if (q.illustration) {
+      html += `<div class="illustration">${getSvgIllustration(q.illustration)}</div>`;
+    }
+
+    html += `<div class="options">`;
+    const letters = ['A','B','C','D'];
+    q.options.forEach((opt, oi) => {
+      let optClass = 'option';
+      if (state.submitted) optClass += ' disabled';
+      if (userAnswer === oi && !state.submitted) optClass += ' selected';
+      if (state.submitted && oi === q.correct) optClass += ' correct-answer';
+      if (state.submitted && userAnswer === oi && oi !== q.correct) optClass += ' incorrect-answer';
+
+      html += `<div class="${optClass}" onclick="selectAnswer(${q.id},${oi})">
+        <div class="option-letter">${letters[oi]}</div>
+        <div>${opt}</div>
+      </div>`;
+    });
+    html += `</div>`;
+
+    if (state.submitted && isAnswered) {
+      const icon = userAnswer === q.correct ? '✅' : '❌';
+      html += `<div class="explanation">${icon} ${q.explanation}</div>`;
+    }
+    html += `</div>`;
+  });
+
+  if (!state.submitted) {
+    const missingNames = !state.name1.trim() || !state.name2.trim() || !state.classe.trim();
+    const canSubmit = answered >= 40 && !missingNames;
+    let btnText = '';
+    if (missingNames) btnText = 'Remplir les noms et la classe';
+    else if (answered < 40) btnText = `Encore ${40-answered} reponse(s) manquante(s)`;
+    else btnText = '✅ Valider le quiz';
+
+    html += `<div class="submit-section">
+      <button class="submit-btn" onclick="submitQuiz()" ${canSubmit?'':'disabled'}>
+        ${btnText}
+      </button>
+    </div>`;
+  } else {
+    let total=0, d1=0, d2=0, d3=0;
+    QUESTIONS.forEach(q => {
+      if (state.answers[q.id]===q.correct) { total++; if(q.domain===1)d1++; if(q.domain===2)d2++; if(q.domain===3)d3++; }
+    });
+    const pct = Math.round(total/40*100);
+    const color = pct>=70?'#059669':pct>=50?'#D97706':'#DC2626';
+
+    html += `<div class="results-card">
+      <h2 style="color:${color}">Resultats du binome</h2>
+      <p style="color:var(--gray);margin-top:0.3rem">${state.name1} & ${state.name2} – ${state.classe}</p>
+      <div class="score-circle" style="background:${color}">
+        <span class="big">${total}/40</span>
+        <span class="small">${pct}%</span>
+      </div>
+      <p style="font-size:1.1rem;font-weight:600;color:${color};margin-top:0.5rem">
+        ${pct>=85?'🏆 Excellent !':pct>=70?'👏 Bien !':pct>=50?'📖 Des points a revoir':pct>=35?'⚠️ Revisions necessaires':'🔴 Remediation approfondie necessaire'}
+      </p>
+      <div class="domain-scores">
+        <div class="domain-score-item" style="background:var(--orange-light)">
+          <div>📐 Dessin technique</div>
+          <div class="ds-value" style="color:var(--orange)">${d1}/12</div>
+        </div>
+        <div class="domain-score-item" style="background:var(--green-light)">
+          <div>🔧 Procedes</div>
+          <div class="ds-value" style="color:var(--green)">${d2}/14</div>
+        </div>
+        <div class="domain-score-item" style="background:var(--purple-light)">
+          <div>💻 Programmation</div>
+          <div class="ds-value" style="color:var(--purple)">${d3}/14</div>
+        </div>
+      </div>`;
+
+    if (state.sheetStatus) {
+      html += `<div class="sheets-status ${state.sheetStatus.ok?'success':'error'}">
+        ${state.sheetStatus.ok?'✅':'❌'} ${state.sheetStatus.msg}
+      </div>`;
+    }
+
+    html += `<button class="retry-btn" onclick="retry()">🔄 Recommencer</button>
+    </div>`;
+  }
+
+  html += `</div>`;
+
+  if (state.sending) {
+    html += `<div class="sending-overlay">
+      <div class="sending-box">
+        <div class="spinner"></div>
+        <p style="font-weight:600">Envoi vers Google Sheets...</p>
+      </div>
+    </div>`;
+  }
+
+  app.innerHTML = html;
+
+  if (state.submitted && !state.sending && !state.sheetStatus) {
+    const rc = document.querySelector('.results-card');
+    if (rc) rc.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+}
+
+function selectAnswer(qId, optIdx) {
+  if (state.submitted) return;
+  state.answers[qId] = optIdx;
+  render();
+}
+
+function updateName(field, val) { state[field] = val; }
+
+function submitQuiz() {
+  if (Object.keys(state.answers).length < 40) return;
+  if (!state.name1.trim() || !state.name2.trim() || !state.classe.trim()) return;
+  if (!confirm('Êtes-vous sûrs de vouloir valider ? Vous ne pourrez plus modifier vos réponses.')) return;
+  state.submitted = true;
+  render();
+  sendToGoogleSheets();
+}
+
+function retry() {
+  state = {answers:{},submitted:false,name1:'',name2:'',classe:'',sending:false,sheetStatus:null};
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+render();
+</script>
+</body>
+</html>
